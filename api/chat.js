@@ -51,7 +51,8 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({
         model,
         messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
-        max_tokens: 2000,
+               max_tokens: 20000,
+        reasoning: { enabled: false },
       }),
     });
 
