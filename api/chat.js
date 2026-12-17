@@ -51,7 +51,7 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({
         model,
         messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
-        max_tokens: 500,
+        max_tokens: 2000,
       }),
     });
 
@@ -62,9 +62,13 @@ module.exports = async function handler(req, res) {
       return res.status(502).json({ error: detail });
     }
 
-    const reply = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        const choice = data.choices && data.choices[0];
+    const reply = choice && choice.message && choice.message.content;
     if (!reply) {
-      return res.status(502).json({ error: "Model tidak memberi jawaban. Coba kirim ulang atau ganti model." });
+      console.error("Jawaban kosong dari model:", JSON.stringify(data).slice(0, 800));
+      return res.status(502).json({
+        error: "Model tidak memberi jawaban (finish_reason: " + (choice && choice.finish_reason) + "). Coba kirim ulang.",
+      });
     }
 
     return res.status(200).json({ reply });
